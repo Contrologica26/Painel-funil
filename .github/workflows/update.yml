@@ -202,9 +202,9 @@ jobs:
                   else:
                       vendido_neg += v
                   linhas_ganhos.append((cat, d.get("title") or "", v, str(wd), d.get("pipeline_id")))
-          def conta_status(status):
-              return sum(1 for d in iter_deals(status) if d.get("pipeline_id") in PIPELINE_IDS)
-          perdidos = conta_status("lost")
+          won_all = [d for d in iter_deals("won") if d.get("pipeline_id") in PIPELINE_IDS]
+          lost_all = [d for d in iter_deals("lost") if d.get("pipeline_id") in PIPELINE_IDS]
+          perdidos = len(lost_all)
           conv = (ganhos / (ganhos + perdidos) * 100) if (ganhos + perdidos) else 0
           prog_neg = (vendido_neg / META_NEG * 100) if META_NEG else 0
           prog_serv = (vendido_serv / META_SERV * 100) if META_SERV else 0
@@ -266,6 +266,53 @@ jobs:
               <div class="valcol">{brl(val)}</div>
             </div>
           '''
+          # ===== Placar do MES por KAM (propostas, volume proposto, vendas) =====
+          # (nome no Pipedrive contem, rotulo, meta propostas/mes, meta volume/mes, meta vendas/mes)
+          PLACAR = [
+              ("matheus", "Matheus Nascimento", 40, 3200000, 167000),
+              ("fabio", "Fábio Silva", 40, 3200000, 167000),
+              ("andrea", "Andréa Monte", 20, 1200000, 41667),
+          ]
+          import unicodedata
+          def _norm(t):
+              return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+          ini_mes = hoje.replace(day=1)
+          todos = deals + won_all + lost_all
+          MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]
+          placar_html = ""
+          def _barra(lab, real, meta, fmt):
+              pc = (real / meta * 100) if meta else 0
+              cls = "ok" if pc >= 100 else ("warn" if pc >= 50 else "bad")
+              return f'''<div class="pk"><div class="pk-lab">{lab}</div><div class="pk-track"><div class="pk-fill {cls}" style="width:{min(max(pc,2),100):.1f}%"></div></div><div class="pk-num"><b>{fmt(real)}</b> / {fmt(meta)} · {pc:.0f}%</div></div>'''
+          _qtd = lambda v: f"{v:.0f}"
+          _mi = lambda v: (f"R$ {v/1e6:.1f} mi".replace(".", ",") if v >= 1e6 else f"R$ {v/1e3:.0f} mil")
+          for chave, rotulo, m_prop, m_vol, m_vend in PLACAR:
+              meus = [d for d in todos if chave in _norm(owner_name(d))]
+              novos = [d for d in meus if (_pdate(d.get("add_time")) or datetime.date(1900,1,1)) >= ini_mes]
+              n_prop = len(novos)
+              vol = sum(float(d.get("value") or 0) for d in novos)
+              vend = sum(float(d.get("value") or 0) for d in meus if d.get("status") == "won" and (_pdate(d.get("won_time")) or datetime.date(1900,1,1)) >= ini_mes)
+              placar_html += f'''<div class="pl-row"><div class="pl-nome">{rotulo}</div>{_barra("Propostas", n_prop, m_prop, _qtd)}{_barra("Volume", vol, m_vol, _mi)}{_barra("Vendas", vend, m_vend, _mi)}</div>'''
+          mes_nome = MESES[hoje.month - 1]
+          # ===== Top 5 para fechar (Negociacao / Abertura de RC / Abrindo RC / Em compras) =====
+          def _quente(d):
+              n = _norm(stages.get(d.get("stage_id"), {}).get("name", ""))
+              return any(x in n for x in ("negocia", "abertura de rc", "abrindo rc", "em compras"))
+          quentes = sorted([d for d in deals if _quente(d)], key=lambda d: -float(d.get("value") or 0))[:5]
+          top_html = ""
+          for d in quentes:
+              ref = _pdate(d.get("last_activity_date")) or _pdate(d.get("update_time")) or _pdate(d.get("add_time"))
+              dias = (hoje - ref).days if ref else 0
+              cls = "bad" if dias > 7 else ""
+              tit = (d.get("title") or "")
+              tit = tit if len(tit) <= 58 else tit[:56] + "…"
+              etp = stages.get(d.get("stage_id"), {}).get("name", "")
+              dono_tp = owner_name(d)
+              if "aparecido" in _norm(dono_tp):
+                  dono_tp = "Serviços"
+              top_html += f'''<div class="tp-row {cls}"><div class="tp-tit">{tit}<small>{dono_tp} · {etp}</small></div><div class="tp-val">{brl(float(d.get("value") or 0))}</div><div class="tp-dias"><b>{dias}</b><small>dias s/ ativ.</small></div></div>'''
+          if not top_html:
+              top_html = '<div class="tp-vazio">Nenhum negócio em Negociação / Abertura de RC</div>'
           now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
           stamp = now.strftime("%d/%m/%Y %H:%M")
           big_val = brl(float(biggest.get("value") or 0)) if biggest else "-"
@@ -280,17 +327,17 @@ jobs:
           <style>
             :root{{--bg:#0b1220;--panel:#111c30;--panel2:#16233c;--line:#22314f;--txt:#eaf1ff;--muted:#93a4c4;--accent:#3b82f6;--accent2:#22d3ee;--green:#34d399;--amber:#fbbf24;}}
             *{{box-sizing:border-box;margin:0;padding:0}}
-            body{{background:linear-gradient(160deg,#0b1220,#0e1830);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;padding:1.4vw 2vw;min-height:100vh}}
-            header{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:.7rem;margin-bottom:1rem}}
-            h1{{font-size:2.1rem;font-weight:700}} h1 span{{color:var(--accent2)}}
+            body{{background:linear-gradient(160deg,#0b1220,#0e1830);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;padding:1.2vw 1.8vw;min-height:100vh}}
+            header{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:.5rem;margin-bottom:.8rem}}
+            h1{{font-size:1.8rem;font-weight:700}} h1 span{{color:var(--accent2)}}
             .sub{{color:var(--muted);font-size:.95rem;margin-top:.35rem}}
             .stamp{{text-align:right;color:var(--muted);font-size:.9rem;line-height:1.5}} .stamp b{{color:var(--txt);font-size:1.05rem}}
-            .metas{{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}}
-            .meta{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem 1.3rem}}
+            .metas{{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.8rem}}
+            .meta{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.3rem}}
             .meta-head{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem;gap:.8rem}}
             .meta-title{{font-size:1.05rem;font-weight:700;white-space:nowrap}}
             .meta-nums{{color:var(--muted);font-size:.9rem;white-space:nowrap}} .meta-nums b{{color:var(--txt);font-size:1.15rem}}
-            .meta-track{{background:var(--panel2);border-radius:12px;height:32px;overflow:hidden}}
+            .meta-track{{background:var(--panel2);border-radius:12px;height:1.6rem;overflow:hidden}}
             .meta-fill{{height:100%;border-radius:12px;background:linear-gradient(90deg,var(--green),var(--accent2));display:flex;align-items:center;justify-content:flex-end;padding-right:1rem;color:#012;font-weight:800;font-size:1.05rem;min-width:46px}}
             .meta-fill.serv{{background:linear-gradient(90deg,var(--amber),#f59e0b)}}
             .meta-fill.ok{{background:linear-gradient(90deg,#16a34a,#34d399)}}
@@ -300,52 +347,69 @@ jobs:
             .badge.ok{{background:rgba(52,211,153,.16);color:#34d399}}
             .badge.warn{{background:rgba(251,191,36,.16);color:#fbbf24}}
             .badge.bad{{background:rgba(248,113,113,.16);color:#f87171}}
-            .kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1rem}}
-            .kpi{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.85rem 1.2rem;position:relative;overflow:hidden}}
+            .kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:.8rem}}
+            .kpi{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.6rem 1.2rem;position:relative;overflow:hidden}}
             .kpi::after{{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}}
             .kpi.k2::after{{background:var(--accent2)}} .kpi.k3::after{{background:var(--green)}} .kpi.k4::after{{background:var(--amber)}} .kpi.k5::after{{background:#a78bfa}}
             .kpi .lab{{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}}
             .kpi .val{{font-size:1.6rem;font-weight:700;margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .kpi .val small{{font-size:.9rem;color:var(--muted);font-weight:500}}
             .card{{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:.9rem 1.4rem}}
-            .card h2{{font-size:1.1rem;margin-bottom:.7rem;font-weight:600}}
+            .card h2{{font-size:1rem;margin-bottom:.5rem;font-weight:600}}
             .bar-row{{display:grid;grid-template-columns:180px 1fr 160px 90px;align-items:center;gap:1rem;margin-bottom:.8rem}}
             .bar-row .name{{font-weight:600;font-size:1rem}}
             .track{{background:var(--panel2);border-radius:10px;height:28px;position:relative;overflow:hidden}}
             .fill{{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));min-width:6px}}
             .valcol{{text-align:right;font-weight:700;font-size:1.02rem;color:var(--txt);white-space:nowrap}}
             .cnt{{text-align:right}} .cnt b{{font-size:1.5rem}} .cnt small{{color:var(--muted);display:block;font-size:.78rem}}
-            .alerts{{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}}
-            .alert{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.3rem;display:flex;align-items:center;gap:1rem}}
+            .alerts{{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:.8rem}}
+            .alert{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.45rem 1.3rem;display:flex;align-items:center;gap:1rem}}
             .alert .anum{{font-size:1.9rem;font-weight:700;line-height:1;color:var(--txt)}}
             .alert .alab{{color:var(--muted);font-size:.92rem;line-height:1.25}}
             .alert.warn{{border-color:#7a4a12}} .alert.warn .anum{{color:var(--amber)}}
             .alert.bad{{border-color:#7a2a2a}} .alert.bad .anum{{color:#f87171}}
             .grid2{{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0;align-items:stretch}}
             .col{{display:flex;flex-direction:column;gap:1.4rem}}
-            .bar-row.vend{{grid-template-columns:270px 1fr 160px;margin-bottom:.5rem}} .bar-row.vend .track{{height:22px}}
-            .split{{position:relative;display:flex;height:36px;border-radius:10px;overflow:hidden;background:var(--panel2);margin:.5rem 0 1.1rem}}
+            .bar-row.vend{{grid-template-columns:10.5rem 1fr 7.5rem;gap:.6rem;margin-bottom:.4rem}} .bar-row.vend .track{{height:1.1rem}} .bar-row.vend .name{{font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .bar-row.vend .valcol{{font-size:.9rem}}
+            .split{{position:relative;display:flex;height:1.4rem;border-radius:10px;overflow:hidden;background:var(--panel2);margin:.5rem 0 1.1rem}}
             .sp{{height:100%}} .sp.below{{background:linear-gradient(90deg,#16a34a,#34d399)}} .sp.above{{background:linear-gradient(90deg,#d97706,#fbbf24)}}
             .mark{{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;opacity:.9}}
-            .split-leg{{display:flex;gap:1.4rem;align-items:center;color:var(--muted);font-size:1rem;flex-wrap:wrap}}
+            .split-leg{{display:flex;gap:1rem;align-items:center;color:var(--muted);font-size:.85rem;flex-wrap:wrap}}
             .split-leg i{{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:.4rem;vertical-align:-1px}}
             .split-leg .dg{{background:#34d399}} .split-leg .do{{background:#fbbf24}}
             .split-leg .target{{margin-left:auto;text-transform:uppercase;letter-spacing:.5px;font-size:.85rem}}
-            .split-stat{{margin-top:.7rem;font-size:1.08rem;font-weight:600}}
+            .split-stat{{margin-top:.4rem;font-size:.9rem;font-weight:600}}
             .split-stat.ok{{color:#34d399}} .split-stat.warn{{color:#fbbf24}} .split-stat.bad{{color:#f87171}}
-            .funil{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.2rem .9rem;margin-bottom:.9rem}}
-            .funil-head{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}}
+            .funil{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.5rem 1.2rem .7rem;margin-bottom:.8rem}}
+            .funil-head{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem}}
             .funil-nome{{font-size:1.05rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--accent2)}}
             .funil.serv .funil-nome{{color:var(--amber)}}
             .funil-tot{{color:var(--muted);font-size:1rem}}
             .stages{{display:grid;gap:.5rem}}
-            .stage{{background:var(--panel2);padding:.6rem 1.6rem .65rem 1.5rem;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);min-width:0}}
+            .stage{{background:var(--panel2);padding:.45rem 1.6rem .5rem 1.5rem;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);min-width:0}}
             .stage:first-child{{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);padding-left:1rem}}
             .st-name{{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-            .st-val{{font-size:1.45rem;font-weight:700;margin-top:.25rem;white-space:nowrap}}
+            .st-val{{font-size:1.35rem;font-weight:700;margin-top:.25rem;white-space:nowrap}}
             .st-meta{{color:var(--muted);font-size:.88rem;margin-top:.1rem}} .st-meta b{{color:var(--txt);font-size:1.05rem}}
-            .st-bar{{background:#0d1729;border-radius:6px;height:8px;margin-top:.55rem;overflow:hidden}}
+            .st-bar{{background:#0d1729;border-radius:6px;height:6px;margin-top:.4rem;overflow:hidden}}
             .st-bar div{{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}}
             .funil.serv .st-bar div{{background:linear-gradient(90deg,#d97706,var(--amber))}}
+            html{{font-size:min(1.56vh,0.9vw)}}
+            body{{display:flex;flex-direction:column;height:100vh;overflow:hidden}}
+            .bottom{{flex:1;min-height:0;display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:1rem}} .bottom .col{{gap:1rem}} .bottom .card{{padding:.8rem 1.2rem}}
+            .pl-row{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1rem;padding:.3rem 0 .4rem;border-bottom:1px solid var(--line)}}
+            .pl-row:last-child{{border-bottom:0}}
+            .pl-nome{{grid-column:1/-1;font-weight:700;font-size:1rem;margin-bottom:.15rem}}
+            .pk-lab{{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}}
+            .pk-track{{background:var(--panel2);border-radius:6px;height:.9rem;margin:.25rem 0;overflow:hidden}}
+            .pk-fill{{height:100%;border-radius:6px}}
+            .pk-fill.ok{{background:linear-gradient(90deg,#16a34a,#34d399)}} .pk-fill.warn{{background:linear-gradient(90deg,#d97706,#fbbf24)}} .pk-fill.bad{{background:linear-gradient(90deg,#b91c1c,#f87171)}}
+            .pk-num{{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .pk-num b{{color:var(--txt);font-size:.95rem}}
+            .tp-row{{display:grid;grid-template-columns:1fr auto 4.5rem;gap:.8rem;align-items:center;padding:.3rem .8rem;border-radius:10px;background:var(--panel2);margin-bottom:.35rem;border-left:4px solid var(--accent2)}}
+            .tp-row.bad{{border-left-color:#f87171}} .tp-row.bad .tp-dias b{{color:#f87171}}
+            .tp-tit{{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .tp-tit small{{display:block;color:var(--muted);font-weight:400;font-size:.8rem}}
+            .tp-val{{font-weight:700;font-size:1.1rem;white-space:nowrap}}
+            .tp-dias{{text-align:right}} .tp-dias b{{font-size:1.3rem}} .tp-dias small{{display:block;color:var(--muted);font-size:.7rem}}
+            .tp-vazio{{color:var(--muted)}}
             .funil-tit{{font-size:.95rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.6px;margin:1.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.4rem}}
             footer{{margin-top:.6rem;color:var(--muted);font-size:.82rem;text-align:center}}
           </style>
@@ -354,7 +418,7 @@ jobs:
             <header>
               <div>
                 <h1>Funil Comercial <span>Contrológica</span></h1>
-                <div class="sub">Negócios em aberto · Pipedrive (funil Negócios + funil Serviços) · atualização automática</div>
+                <div class="sub">Negócios em aberto · dados do Pipedrive (funil Negócios + funil Serviços) · atualização automática</div>
               </div>
               <div class="stamp">Atualizado em<br><b>{stamp}</b></div>
             </header>
@@ -388,23 +452,31 @@ jobs:
               <div class="alert bad"><div class="anum">{opp_sv_paradas}</div><div class="alab">Oportunidades sem valor<br>paradas +7 dias (de {opp_sv_total})</div></div>
             </section>
           {funis_html}
-            <section class="grid2">
+            <section class="bottom">
                 <div class="card">
-                  <h2>Por vendedor · valor em aberto</h2>
-          {own_html}
+                  <h2>Placar de {mes_nome} · por KAM</h2>
+          {placar_html}
                 </div>
                 <div class="card">
-                  <h2>Saúde das propostas · regra 80/20</h2>
-                  <div class="split"><div class="sp below" style="width:{pb80}%"></div><div class="sp above" style="width:{pa80}%"></div><div class="mark" style="left:80%"></div></div>
-                  <div class="split-leg">
-                    <span><i class="dg"></i>{below_n} abaixo de R$ 500k · {pb80}%</span>
-                    <span><i class="do"></i>{above_n} acima · {pa80}%</span>
-                    <span class="target">meta 80 / 20</span>
+                  <h2>Top 5 para fechar · Negociação e RC</h2>
+          {top_html}
+                </div>
+                <div class="col">
+                  <div class="card">
+                    <h2>Por vendedor · valor em aberto</h2>
+          {own_html}
                   </div>
-                  <div class="split-stat {h80_cls}">{h80_tit} — {h80_sub}</div>
+                  <div class="card">
+                    <h2>Saúde das propostas · 80/20</h2>
+                    <div class="split"><div class="sp below" style="width:{pb80}%"></div><div class="sp above" style="width:{pa80}%"></div><div class="mark" style="left:80%"></div></div>
+                    <div class="split-leg">
+                      <span><i class="dg"></i>{below_n} &lt; R$ 500k · {pb80:.0f}%</span>
+                      <span><i class="do"></i>{above_n} acima · {pa80:.0f}%</span>
+                    </div>
+                    <div class="split-stat {h80_cls}">{h80_tit}</div>
+                  </div>
                 </div>
             </section>
-            <footer>Dados do Pipedrive - painel gerado automaticamente pelo GitHub Actions.</footer>
           </body>
           </html>'''
           with open("index.html", "w", encoding="utf-8") as f:
