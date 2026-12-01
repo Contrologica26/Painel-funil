@@ -294,6 +294,15 @@ jobs:
               vend = sum(float(d.get("value") or 0) for d in meus if d.get("status") == "won" and (_pdate(d.get("won_time")) or datetime.date(1900,1,1)) >= ini_mes)
               placar_html += f'''<div class="pl-row"><div class="pl-nome">{rotulo}</div>{_barra("Propostas", n_prop, m_prop, _qtd)}{_barra("Volume", vol, m_vol, _mi)}{_barra("Vendas", vend, m_vend, _mi)}</div>'''
           mes_nome = MESES[hoje.month - 1]
+          # DIAGNOSTICO (so contagens agregadas, sem nomes de clientes)
+          from collections import Counter
+          _dez = [d for d in todos if (_pdate(d.get("add_time")) or datetime.date(1900,1,1)) >= ini_mes]
+          print("DIAG add_time no mes por (data, hora, origem, status):")
+          for k, v in sorted(Counter((str(d.get("add_time"))[:13], str(d.get("origin")), d.get("status")) for d in _dez).items()):
+              print("  ", k, v)
+          print("DIAG chaves de um negocio:", sorted((_dez[0] if _dez else {}).keys()))
+          _wd = [d for d in won_all if (_pdate(d.get("won_time")) or datetime.date(1900,1,1)) >= ini_mes]
+          print("DIAG ganhos no mes por (won_time hora, add_time dia, origem):", sorted(Counter((str(d.get("won_time"))[:13], str(d.get("add_time"))[:10], str(d.get("origin"))) for d in _wd).items()))
           # ===== Top 5 para fechar (Negociacao / Abertura de RC / Abrindo RC / Em compras) =====
           def _quente(d):
               n = _norm(stages.get(d.get("stage_id"), {}).get("name", ""))
