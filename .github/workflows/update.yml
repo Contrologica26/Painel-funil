@@ -115,9 +115,14 @@ jobs:
               if isinstance(u, dict):
                   return u.get("name") or "Sem dono"
               return "Sem dono"
+          # Vendedores que NAO aparecem no painel (Aparecido saiu da linha comercial; servicos = Andrea, KAM de Servicos)
+          OCULTAR_VENDEDORES = ("aparecido",)
           own = defaultdict(float)
           for d in deals:
-              own[owner_name(d)] += float(d.get("value") or 0)
+              nm = owner_name(d)
+              if any(x in nm.lower() for x in OCULTAR_VENDEDORES):
+                  continue
+              own[nm] += float(d.get("value") or 0)
           # 3c) Saude das propostas (regra 80/20 por CONTAGEM de propostas com valor)
           THRESH_80 = 500000
           TARGET_ABOVE = 20.0
@@ -334,7 +339,7 @@ jobs:
               </div>
               <div class="meta">
                 <div class="meta-head">
-                  <div class="meta-title">Meta Serviços {ano} <span class="badge {st_serv}">{rot_serv}</span></div>
+                  <div class="meta-title">Meta Serviços {ano} · Andréa Monte (KAM de Serviços) <span class="badge {st_serv}">{rot_serv}</span></div>
                   <div class="meta-nums"><b>{brl(vendido_serv)}</b> de {brl(META_SERV)} &nbsp;-&nbsp; faltam {brl(falta_serv)}</div>
                 </div>
                 <div class="meta-track"><div class="meta-fill {st_serv}" style="width:{min(prog_serv,100):.1f}%">{prog_serv:.0f}%</div></div>
