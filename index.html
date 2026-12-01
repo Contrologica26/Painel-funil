@@ -8,17 +8,17 @@
 <style>
   :root{--bg:#0b1220;--panel:#111c30;--panel2:#16233c;--line:#22314f;--txt:#eaf1ff;--muted:#93a4c4;--accent:#3b82f6;--accent2:#22d3ee;--green:#34d399;--amber:#fbbf24;}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:linear-gradient(160deg,#0b1220,#0e1830);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;padding:1.4vw 2vw;min-height:100vh}
-  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:.7rem;margin-bottom:1rem}
-  h1{font-size:2.1rem;font-weight:700} h1 span{color:var(--accent2)}
+  body{background:linear-gradient(160deg,#0b1220,#0e1830);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;padding:1.2vw 1.8vw;min-height:100vh}
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:.5rem;margin-bottom:.8rem}
+  h1{font-size:1.8rem;font-weight:700} h1 span{color:var(--accent2)}
   .sub{color:var(--muted);font-size:.95rem;margin-top:.35rem}
   .stamp{text-align:right;color:var(--muted);font-size:.9rem;line-height:1.5} .stamp b{color:var(--txt);font-size:1.05rem}
-  .metas{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
-  .meta{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem 1.3rem}
+  .metas{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.8rem}
+  .meta{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.3rem}
   .meta-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem;gap:.8rem}
   .meta-title{font-size:1.05rem;font-weight:700;white-space:nowrap}
   .meta-nums{color:var(--muted);font-size:.9rem;white-space:nowrap} .meta-nums b{color:var(--txt);font-size:1.15rem}
-  .meta-track{background:var(--panel2);border-radius:12px;height:32px;overflow:hidden}
+  .meta-track{background:var(--panel2);border-radius:12px;height:1.6rem;overflow:hidden}
   .meta-fill{height:100%;border-radius:12px;background:linear-gradient(90deg,var(--green),var(--accent2));display:flex;align-items:center;justify-content:flex-end;padding-right:1rem;color:#012;font-weight:800;font-size:1.05rem;min-width:46px}
   .meta-fill.serv{background:linear-gradient(90deg,var(--amber),#f59e0b)}
   .meta-fill.ok{background:linear-gradient(90deg,#16a34a,#34d399)}
@@ -28,52 +28,69 @@
   .badge.ok{background:rgba(52,211,153,.16);color:#34d399}
   .badge.warn{background:rgba(251,191,36,.16);color:#fbbf24}
   .badge.bad{background:rgba(248,113,113,.16);color:#f87171}
-  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1rem}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.85rem 1.2rem;position:relative;overflow:hidden}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:.8rem}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.6rem 1.2rem;position:relative;overflow:hidden}
   .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
   .kpi.k2::after{background:var(--accent2)} .kpi.k3::after{background:var(--green)} .kpi.k4::after{background:var(--amber)} .kpi.k5::after{background:#a78bfa}
   .kpi .lab{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
   .kpi .val{font-size:1.6rem;font-weight:700;margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .kpi .val small{font-size:.9rem;color:var(--muted);font-weight:500}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:.9rem 1.4rem}
-  .card h2{font-size:1.1rem;margin-bottom:.7rem;font-weight:600}
+  .card h2{font-size:1rem;margin-bottom:.5rem;font-weight:600}
   .bar-row{display:grid;grid-template-columns:180px 1fr 160px 90px;align-items:center;gap:1rem;margin-bottom:.8rem}
   .bar-row .name{font-weight:600;font-size:1rem}
   .track{background:var(--panel2);border-radius:10px;height:28px;position:relative;overflow:hidden}
   .fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));min-width:6px}
   .valcol{text-align:right;font-weight:700;font-size:1.02rem;color:var(--txt);white-space:nowrap}
   .cnt{text-align:right} .cnt b{font-size:1.5rem} .cnt small{color:var(--muted);display:block;font-size:.78rem}
-  .alerts{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}
-  .alert{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.3rem;display:flex;align-items:center;gap:1rem}
+  .alerts{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:.8rem}
+  .alert{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.45rem 1.3rem;display:flex;align-items:center;gap:1rem}
   .alert .anum{font-size:1.9rem;font-weight:700;line-height:1;color:var(--txt)}
   .alert .alab{color:var(--muted);font-size:.92rem;line-height:1.25}
   .alert.warn{border-color:#7a4a12} .alert.warn .anum{color:var(--amber)}
   .alert.bad{border-color:#7a2a2a} .alert.bad .anum{color:#f87171}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0;align-items:stretch}
   .col{display:flex;flex-direction:column;gap:1.4rem}
-  .bar-row.vend{grid-template-columns:270px 1fr 160px;margin-bottom:.5rem} .bar-row.vend .track{height:22px}
-  .split{position:relative;display:flex;height:36px;border-radius:10px;overflow:hidden;background:var(--panel2);margin:.5rem 0 1.1rem}
+  .bar-row.vend{grid-template-columns:10.5rem 1fr 7.5rem;gap:.6rem;margin-bottom:.4rem} .bar-row.vend .track{height:1.1rem} .bar-row.vend .name{font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .bar-row.vend .valcol{font-size:.9rem}
+  .split{position:relative;display:flex;height:1.4rem;border-radius:10px;overflow:hidden;background:var(--panel2);margin:.5rem 0 1.1rem}
   .sp{height:100%} .sp.below{background:linear-gradient(90deg,#16a34a,#34d399)} .sp.above{background:linear-gradient(90deg,#d97706,#fbbf24)}
   .mark{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;opacity:.9}
-  .split-leg{display:flex;gap:1.4rem;align-items:center;color:var(--muted);font-size:1rem;flex-wrap:wrap}
+  .split-leg{display:flex;gap:1rem;align-items:center;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
   .split-leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:.4rem;vertical-align:-1px}
   .split-leg .dg{background:#34d399} .split-leg .do{background:#fbbf24}
   .split-leg .target{margin-left:auto;text-transform:uppercase;letter-spacing:.5px;font-size:.85rem}
-  .split-stat{margin-top:.7rem;font-size:1.08rem;font-weight:600}
+  .split-stat{margin-top:.4rem;font-size:.9rem;font-weight:600}
   .split-stat.ok{color:#34d399} .split-stat.warn{color:#fbbf24} .split-stat.bad{color:#f87171}
-  .funil{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.2rem .9rem;margin-bottom:.9rem}
-  .funil-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}
+  .funil{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.5rem 1.2rem .7rem;margin-bottom:.8rem}
+  .funil-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem}
   .funil-nome{font-size:1.05rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--accent2)}
   .funil.serv .funil-nome{color:var(--amber)}
   .funil-tot{color:var(--muted);font-size:1rem}
   .stages{display:grid;gap:.5rem}
-  .stage{background:var(--panel2);padding:.6rem 1.6rem .65rem 1.5rem;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);min-width:0}
+  .stage{background:var(--panel2);padding:.45rem 1.6rem .5rem 1.5rem;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);min-width:0}
   .stage:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);padding-left:1rem}
   .st-name{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .st-val{font-size:1.45rem;font-weight:700;margin-top:.25rem;white-space:nowrap}
+  .st-val{font-size:1.35rem;font-weight:700;margin-top:.25rem;white-space:nowrap}
   .st-meta{color:var(--muted);font-size:.88rem;margin-top:.1rem} .st-meta b{color:var(--txt);font-size:1.05rem}
-  .st-bar{background:#0d1729;border-radius:6px;height:8px;margin-top:.55rem;overflow:hidden}
+  .st-bar{background:#0d1729;border-radius:6px;height:6px;margin-top:.4rem;overflow:hidden}
   .st-bar div{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
   .funil.serv .st-bar div{background:linear-gradient(90deg,#d97706,var(--amber))}
+  html{font-size:min(1.56vh,0.9vw)}
+  body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  .bottom{flex:1;min-height:0;display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:1rem} .bottom .col{gap:1rem} .bottom .card{padding:.8rem 1.2rem}
+  .pl-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1rem;padding:.3rem 0 .4rem;border-bottom:1px solid var(--line)}
+  .pl-row:last-child{border-bottom:0}
+  .pl-nome{grid-column:1/-1;font-weight:700;font-size:1rem;margin-bottom:.15rem}
+  .pk-lab{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}
+  .pk-track{background:var(--panel2);border-radius:6px;height:.9rem;margin:.25rem 0;overflow:hidden}
+  .pk-fill{height:100%;border-radius:6px}
+  .pk-fill.ok{background:linear-gradient(90deg,#16a34a,#34d399)} .pk-fill.warn{background:linear-gradient(90deg,#d97706,#fbbf24)} .pk-fill.bad{background:linear-gradient(90deg,#b91c1c,#f87171)}
+  .pk-num{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pk-num b{color:var(--txt);font-size:.95rem}
+  .tp-row{display:grid;grid-template-columns:1fr auto 4.5rem;gap:.8rem;align-items:center;padding:.3rem .8rem;border-radius:10px;background:var(--panel2);margin-bottom:.35rem;border-left:4px solid var(--accent2)}
+  .tp-row.bad{border-left-color:#f87171} .tp-row.bad .tp-dias b{color:#f87171}
+  .tp-tit{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .tp-tit small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+  .tp-val{font-weight:700;font-size:1.1rem;white-space:nowrap}
+  .tp-dias{text-align:right} .tp-dias b{font-size:1.3rem} .tp-dias small{display:block;color:var(--muted);font-size:.7rem}
+  .tp-vazio{color:var(--muted)}
   .funil-tit{font-size:.95rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.6px;margin:1.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.4rem}
   footer{margin-top:.6rem;color:var(--muted);font-size:.82rem;text-align:center}
 </style>
@@ -82,9 +99,9 @@
   <header>
     <div>
       <h1>Funil Comercial <span>Contrológica</span></h1>
-      <div class="sub">Negócios em aberto · Pipedrive (funil Negócios + funil Serviços) · atualização automática</div>
+      <div class="sub">Negócios em aberto · dados do Pipedrive (funil Negócios + funil Serviços) · atualização automática</div>
     </div>
-    <div class="stamp">Atualizado em<br><b>01/12/2026 15:45</b></div>
+    <div class="stamp">Atualizado em<br><b>01/12/2026 16:06</b></div>
   </header>
   <section class="metas">
     <div class="meta">
@@ -118,9 +135,18 @@
 <section class="funil neg"><div class="funil-head"><span class="funil-nome">Funil Negócios</span><span class="funil-tot">R$ 62.287.052 · 335 negócios</span></div><div class="stages" style="grid-template-columns:repeat(6,1fr)"><div class="stage"><div class="st-name">Oportunidades</div><div class="st-val">R$ 62.867</div><div class="st-meta"><b>74</b> negócios · 0%</div><div class="st-bar"><div style="width:2.0%"></div></div></div><div class="stage"><div class="st-name">Em Análise</div><div class="st-val">R$ 42.405.962</div><div class="st-meta"><b>191</b> negócios · 68%</div><div class="st-bar"><div style="width:100.0%"></div></div></div><div class="stage"><div class="st-name">Cadastro</div><div class="st-val">R$ 542.930</div><div class="st-meta"><b>5</b> negócios · 1%</div><div class="st-bar"><div style="width:2.0%"></div></div></div><div class="stage"><div class="st-name">Abertura de RC</div><div class="st-val">R$ 12.951.604</div><div class="st-meta"><b>43</b> negócios · 21%</div><div class="st-bar"><div style="width:30.5%"></div></div></div><div class="stage"><div class="st-name">Negociação</div><div class="st-val">R$ 6.012.924</div><div class="st-meta"><b>20</b> negócios · 10%</div><div class="st-bar"><div style="width:14.2%"></div></div></div><div class="stage"><div class="st-name">Conclusão</div><div class="st-val">R$ 310.764</div><div class="st-meta"><b>2</b> negócios · 0%</div><div class="st-bar"><div style="width:2.0%"></div></div></div></div></section>
 <section class="funil serv"><div class="funil-head"><span class="funil-nome">Funil Serviços</span><span class="funil-tot">R$ 7.527.743 · 30 negócios</span></div><div class="stages" style="grid-template-columns:repeat(5,1fr)"><div class="stage"><div class="st-name">Oportunidades</div><div class="st-val">R$ 0</div><div class="st-meta"><b>5</b> negócios · 0%</div><div class="st-bar"><div style="width:2.0%"></div></div></div><div class="stage"><div class="st-name">Em Analise</div><div class="st-val">R$ 6.747.319</div><div class="st-meta"><b>20</b> negócios · 90%</div><div class="st-bar"><div style="width:100.0%"></div></div></div><div class="stage"><div class="st-name">Aguardando Verba</div><div class="st-val">R$ 587.970</div><div class="st-meta"><b>2</b> negócios · 8%</div><div class="st-bar"><div style="width:8.7%"></div></div></div><div class="stage"><div class="st-name">Abrindo Rc</div><div class="st-val">R$ 129.054</div><div class="st-meta"><b>2</b> negócios · 2%</div><div class="st-bar"><div style="width:2.0%"></div></div></div><div class="stage"><div class="st-name">Em Compras</div><div class="st-val">R$ 63.400</div><div class="st-meta"><b>1</b> negócios · 1%</div><div class="st-bar"><div style="width:2.0%"></div></div></div></div></section>
 
-  <section class="grid2">
+  <section class="bottom">
       <div class="card">
-        <h2>Por vendedor · valor em aberto</h2>
+        <h2>Placar de dezembro · por KAM</h2>
+<div class="pl-row"><div class="pl-nome">Matheus Nascimento</div><div class="pk"><div class="pk-lab">Propostas</div><div class="pk-track"><div class="pk-fill warn" style="width:77.5%"></div></div><div class="pk-num"><b>31</b> / 40 · 78%</div></div><div class="pk"><div class="pk-lab">Volume</div><div class="pk-track"><div class="pk-fill ok" style="width:100.0%"></div></div><div class="pk-num"><b>R$ 10,2 mi</b> / R$ 3,2 mi · 318%</div></div><div class="pk"><div class="pk-lab">Vendas</div><div class="pk-track"><div class="pk-fill bad" style="width:2.0%"></div></div><div class="pk-num"><b>R$ 0 mil</b> / R$ 167 mil · 0%</div></div></div><div class="pl-row"><div class="pl-nome">Fábio Silva</div><div class="pk"><div class="pk-lab">Propostas</div><div class="pk-track"><div class="pk-fill bad" style="width:40.0%"></div></div><div class="pk-num"><b>16</b> / 40 · 40%</div></div><div class="pk"><div class="pk-lab">Volume</div><div class="pk-track"><div class="pk-fill bad" style="width:3.1%"></div></div><div class="pk-num"><b>R$ 101 mil</b> / R$ 3,2 mi · 3%</div></div><div class="pk"><div class="pk-lab">Vendas</div><div class="pk-track"><div class="pk-fill bad" style="width:2.0%"></div></div><div class="pk-num"><b>R$ 0 mil</b> / R$ 167 mil · 0%</div></div></div><div class="pl-row"><div class="pl-nome">Andréa Monte</div><div class="pk"><div class="pk-lab">Propostas</div><div class="pk-track"><div class="pk-fill bad" style="width:45.0%"></div></div><div class="pk-num"><b>9</b> / 20 · 45%</div></div><div class="pk"><div class="pk-lab">Volume</div><div class="pk-track"><div class="pk-fill ok" style="width:100.0%"></div></div><div class="pk-num"><b>R$ 3,7 mi</b> / R$ 1,2 mi · 306%</div></div><div class="pk"><div class="pk-lab">Vendas</div><div class="pk-track"><div class="pk-fill ok" style="width:100.0%"></div></div><div class="pk-num"><b>R$ 43 mil</b> / R$ 42 mil · 102%</div></div></div>
+      </div>
+      <div class="card">
+        <h2>Top 5 para fechar · Negociação e RC</h2>
+<div class="tp-row bad"><div class="tp-tit">CLES202410126-1 - Sistema de Gerenciamento de Filtro de …<small>Matheus Aguiar Nascimento · Abertura de RC</small></div><div class="tp-val">R$ 2.843.520</div><div class="tp-dias"><b>244</b><small>dias s/ ativ.</small></div></div><div class="tp-row bad"><div class="tp-tit">Proposta_CL20260134-R1_MaxxFlow_Cibrasa<small>Rodrigo Meireles · Abertura de RC</small></div><div class="tp-val">R$ 1.795.519</div><div class="tp-dias"><b>21</b><small>dias s/ ativ.</small></div></div><div class="tp-row bad"><div class="tp-tit">CLMG20241078 - Medidores de Concentração de Particulados…<small>Matheus Aguiar Nascimento · Abertura de RC</small></div><div class="tp-val">R$ 1.614.821</div><div class="tp-dias"><b>173</b><small>dias s/ ativ.</small></div></div><div class="tp-row bad"><div class="tp-tit">CLMG20251039 - 5 Conjuntos de Medição de Material Partic…<small>Matheus Aguiar Nascimento · Abertura de RC</small></div><div class="tp-val">R$ 1.543.318</div><div class="tp-dias"><b>173</b><small>dias s/ ativ.</small></div></div><div class="tp-row bad"><div class="tp-tit">CLBA20251011 - Monitores de Particulados das Chaminés<small>Rodrigo Meireles · Negociação</small></div><div class="tp-val">R$ 1.172.796</div><div class="tp-dias"><b>49</b><small>dias s/ ativ.</small></div></div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h2>Por vendedor · valor em aberto</h2>
     <div class="bar-row vend">
     <div class="name">Matheus Aguiar Nascimento</div>
     <div class="track"><div class="fill" style="width:100.0%"></div></div>
@@ -142,18 +168,17 @@
     <div class="valcol">R$ 3.190.660</div>
   </div>
 
-      </div>
-      <div class="card">
-        <h2>Saúde das propostas · regra 80/20</h2>
-        <div class="split"><div class="sp below" style="width:86.0%"></div><div class="sp above" style="width:14.0%"></div><div class="mark" style="left:80%"></div></div>
-        <div class="split-leg">
-          <span><i class="dg"></i>245 abaixo de R$ 500k · 86.0%</span>
-          <span><i class="do"></i>40 acima · 14.0%</span>
-          <span class="target">meta 80 / 20</span>
         </div>
-        <div class="split-stat warn">Levemente fora do alvo — poucas propostas de grande porte (meta 20% acima de R$ 500k)</div>
+        <div class="card">
+          <h2>Saúde das propostas · 80/20</h2>
+          <div class="split"><div class="sp below" style="width:86.0%"></div><div class="sp above" style="width:14.0%"></div><div class="mark" style="left:80%"></div></div>
+          <div class="split-leg">
+            <span><i class="dg"></i>245 &lt; R$ 500k · 86%</span>
+            <span><i class="do"></i>40 acima · 14%</span>
+          </div>
+          <div class="split-stat warn">Levemente fora do alvo</div>
+        </div>
       </div>
   </section>
-  <footer>Dados do Pipedrive - painel gerado automaticamente pelo GitHub Actions.</footer>
 </body>
 </html>
