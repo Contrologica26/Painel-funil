@@ -269,9 +269,9 @@ jobs:
           # ===== Placar do MES por KAM (propostas, volume proposto, vendas) =====
           # (nome no Pipedrive contem, rotulo, meta propostas/mes, meta volume/mes, meta vendas/mes)
           PLACAR = [
-              ("matheus", "Matheus Nascimento", 40, 3200000, 167000),
-              ("fabio", "Fábio Silva", 40, 3200000, 167000),
-              ("andrea", "Andréa Monte", 20, 1200000, 41667),
+              ("matheus", "Matheus Nascimento", 40, 40, 3200000, 167000),
+              ("fabio", "Fábio Silva", 40, 40, 3200000, 167000),
+              ("andrea", "Andréa Monte", 40, 20, 1200000, 41667),
           ]
           import unicodedata
           def _norm(t):
@@ -286,23 +286,46 @@ jobs:
               return f'''<div class="pk"><div class="pk-lab">{lab}</div><div class="pk-track"><div class="pk-fill {cls}" style="width:{min(max(pc,2),100):.1f}%"></div></div><div class="pk-num"><b>{fmt(real)}</b> / {fmt(meta)} · {pc:.0f}%</div></div>'''
           _qtd = lambda v: f"{v:.0f}"
           _mi = lambda v: (f"R$ {v/1e6:.1f} mi".replace(".", ",") if v >= 1e6 else f"R$ {v/1e3:.0f} mil")
-          for chave, rotulo, m_prop, m_vol, m_vend in PLACAR:
-              meus = [d for d in todos if chave in _norm(owner_name(d))]
-              novos = [d for d in meus if (_pdate(d.get("add_time")) or datetime.date(1900,1,1)) >= ini_mes]
+          # Negocios que vieram da migracao Omie -> Pipedrive (01/12/2026, origem "Marketplace") nao contam como producao
+          def _migrado(d):
+              return str(d.get("origin") or "") == "Marketplace" and str(d.get("add_time") or "")[:10] == "2026-12-01"
+          # Reunioes = atividades concluidas do tipo reuniao/visita no mes, por dono da atividade
+          users_map = {}
+          try:
+              for u in (api("users").get("data") or []):
+                  users_map[u["id"]] = u.get("name") or ""
+          except Exception as e:
+              print("Aviso: nao li usuarios:", e)
+          TIPOS_REUNIAO = ("meeting", "reuniao", "visita", "visit")
+          reun = defaultdict(int)
+          tipos_vistos = defaultdict(int)
+          try:
+              st = 0
+              for _ in range(100):
+                  r = api("activities", user_id=0, done=1, start_date=str(ini_mes), end_date=str(hoje), start=st, limit=500)
+                  for at in (r.get("data") or []):
+                      tp = _norm(at.get("type") or "")
+                      tipos_vistos[tp] += 1
+                      if any(x in tp for x in TIPOS_REUNIAO):
+                          nm = users_map.get(at.get("user_id")) or at.get("owner_name") or ""
+                          reun[_norm(nm)] += 1
+                  pg = (r.get("additional_data") or {}).get("pagination") or {}
+                  if pg.get("more_items_in_collection") and isinstance(pg.get("next_start"), int):
+                      st = pg["next_start"]
+                  else:
+                      break
+          except Exception as e:
+              print("Aviso: nao li atividades:", e)
+          print("Tipos de atividade concluidos no mes:", dict(tipos_vistos))
+          for chave, rotulo, m_reun, m_prop, m_vol, m_vend in PLACAR:
+              meus = [d for d in todos if chave in _norm(owner_name(d)) and not (_migrado(d) and str(d.get("won_time") or "")[:13] in ("", str(d.get("add_time") or "")[:13]))]
+              novos = [d for d in meus if (_pdate(d.get("add_time")) or datetime.date(1900,1,1)) >= ini_mes and not _migrado(d)]
+              n_reun = sum(v for k, v in reun.items() if chave in k)
               n_prop = len(novos)
               vol = sum(float(d.get("value") or 0) for d in novos)
               vend = sum(float(d.get("value") or 0) for d in meus if d.get("status") == "won" and (_pdate(d.get("won_time")) or datetime.date(1900,1,1)) >= ini_mes)
-              placar_html += f'''<div class="pl-row"><div class="pl-nome">{rotulo}</div>{_barra("Propostas", n_prop, m_prop, _qtd)}{_barra("Volume", vol, m_vol, _mi)}{_barra("Vendas", vend, m_vend, _mi)}</div>'''
+              placar_html += f'''<div class="pl-row"><div class="pl-nome">{rotulo}</div>{_barra("Reuniões", n_reun, m_reun, _qtd)}{_barra("Propostas", n_prop, m_prop, _qtd)}{_barra("Volume", vol, m_vol, _mi)}{_barra("Vendas", vend, m_vend, _mi)}</div>'''
           mes_nome = MESES[hoje.month - 1]
-          # DIAGNOSTICO (so contagens agregadas, sem nomes de clientes)
-          from collections import Counter
-          _dez = [d for d in todos if (_pdate(d.get("add_time")) or datetime.date(1900,1,1)) >= ini_mes]
-          print("DIAG add_time no mes por (data, hora, origem, status):")
-          for k, v in sorted(Counter((str(d.get("add_time"))[:13], str(d.get("origin")), d.get("status")) for d in _dez).items()):
-              print("  ", k, v)
-          print("DIAG chaves de um negocio:", sorted((_dez[0] if _dez else {}).keys()))
-          _wd = [d for d in won_all if (_pdate(d.get("won_time")) or datetime.date(1900,1,1)) >= ini_mes]
-          print("DIAG ganhos no mes por (won_time hora, add_time dia, origem):", sorted(Counter((str(d.get("won_time"))[:13], str(d.get("add_time"))[:10], str(d.get("origin"))) for d in _wd).items()))
           # ===== Top 5 para fechar (Negociacao / Abertura de RC / Abrindo RC / Em compras) =====
           def _quente(d):
               n = _norm(stages.get(d.get("stage_id"), {}).get("name", ""))
@@ -405,14 +428,14 @@ jobs:
             html{{font-size:min(1.56vh,0.9vw)}}
             body{{display:flex;flex-direction:column;height:100vh;overflow:hidden}}
             .bottom{{flex:1;min-height:0;display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:1rem}} .bottom .col{{gap:1rem}} .bottom .card{{padding:.8rem 1.2rem}}
-            .pl-row{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1rem;padding:.3rem 0 .4rem;border-bottom:1px solid var(--line)}}
+            .pl-row{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:.8rem;padding:.3rem 0 .4rem;border-bottom:1px solid var(--line)}}
             .pl-row:last-child{{border-bottom:0}}
             .pl-nome{{grid-column:1/-1;font-weight:700;font-size:1rem;margin-bottom:.15rem}}
             .pk-lab{{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}}
             .pk-track{{background:var(--panel2);border-radius:6px;height:.9rem;margin:.25rem 0;overflow:hidden}}
             .pk-fill{{height:100%;border-radius:6px}}
             .pk-fill.ok{{background:linear-gradient(90deg,#16a34a,#34d399)}} .pk-fill.warn{{background:linear-gradient(90deg,#d97706,#fbbf24)}} .pk-fill.bad{{background:linear-gradient(90deg,#b91c1c,#f87171)}}
-            .pk-num{{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .pk-num b{{color:var(--txt);font-size:.95rem}}
+            .pk-num{{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .pk-num b{{color:var(--txt);font-size:.95rem}}
             .tp-row{{display:grid;grid-template-columns:1fr auto 4.5rem;gap:.8rem;align-items:center;padding:.3rem .8rem;border-radius:10px;background:var(--panel2);margin-bottom:.35rem;border-left:4px solid var(--accent2)}}
             .tp-row.bad{{border-left-color:#f87171}} .tp-row.bad .tp-dias b{{color:#f87171}}
             .tp-tit{{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .tp-tit small{{display:block;color:var(--muted);font-weight:400;font-size:.8rem}}
