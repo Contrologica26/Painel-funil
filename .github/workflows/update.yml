@@ -235,25 +235,24 @@ jobs:
               agg_p[k]["count"] += 1
               agg_p[k]["value"] += float(d.get("value") or 0)
               ord_p[k] = info.get("order", 999)
-          maxv = max((v["value"] for v in agg_p.values()), default=1) or 1
-          rows_html = ""
+          funis_html = ""
           for pid in sorted(PIPELINE_IDS, key=lambda x: (x in serv_pipes, x)):
-              titulo_f = "Funil Serviços (Pipedrive)" if pid in serv_pipes else "Funil Negócios (Pipedrive)"
+              eh_serv = pid in serv_pipes
+              titulo_f = "Funil Serviços" if eh_serv else "Funil Negócios"
               chaves = sorted([k for k in agg_p if k[0] == pid], key=lambda k: (ord_p[k], k[1]))
               if not chaves:
                   continue
-              rows_html += f'    <div class="funil-tit">{titulo_f}</div>\n'
+              tot_v = sum(agg_p[k]["value"] for k in chaves)
+              tot_n = sum(agg_p[k]["count"] for k in chaves)
+              maxf = max((agg_p[k]["value"] for k in chaves), default=1) or 1
+              cards = ""
               for k in chaves:
                   a = agg_p[k]
-                  name = k[1]
-                  pct = a["value"] / maxv * 100
-                  rows_html += f'''        <div class="bar-row">
-                  <div class="name">{name}</div>
-                  <div class="track"><div class="fill" style="width:{max(pct,2):.1f}%"></div></div>
-                  <div class="valcol">{brl(a["value"])}</div>
-                  <div class="cnt"><b>{a["count"]}</b><small>negócios</small></div>
-                </div>
-              '''
+                  pct = a["value"] / maxf * 100
+                  share = (a["value"] / tot_v * 100) if tot_v else 0
+                  cards += f'''<div class="stage"><div class="st-name">{k[1].title() if k[1].isupper() else k[1]}</div><div class="st-val">{brl(a["value"])}</div><div class="st-meta"><b>{a["count"]}</b> negócios · {share:.0f}%</div><div class="st-bar"><div style="width:{max(pct,2):.1f}%"></div></div></div>'''
+              funis_html += f'''<section class="funil {'serv' if eh_serv else 'neg'}"><div class="funil-head"><span class="funil-nome">{titulo_f}</span><span class="funil-tot">{brl(tot_v)} · {tot_n} negócios</span></div><div class="stages" style="grid-template-columns:repeat({len(chaves)},1fr)">{cards}</div></section>
+          '''
           # Barras por vendedor (valor em aberto)
           maxo = max(own.values(), default=1) or 1
           own_html = ""
@@ -281,17 +280,17 @@ jobs:
           <style>
             :root{{--bg:#0b1220;--panel:#111c30;--panel2:#16233c;--line:#22314f;--txt:#eaf1ff;--muted:#93a4c4;--accent:#3b82f6;--accent2:#22d3ee;--green:#34d399;--amber:#fbbf24;}}
             *{{box-sizing:border-box;margin:0;padding:0}}
-            body{{background:linear-gradient(160deg,#0b1220,#0e1830);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;padding:2.2vw 2.6vw;min-height:100vh}}
-            header{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:1.1rem;margin-bottom:1.6rem}}
+            body{{background:linear-gradient(160deg,#0b1220,#0e1830);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;padding:1.4vw 2vw;min-height:100vh}}
+            header{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:.7rem;margin-bottom:1rem}}
             h1{{font-size:2.1rem;font-weight:700}} h1 span{{color:var(--accent2)}}
             .sub{{color:var(--muted);font-size:.95rem;margin-top:.35rem}}
             .stamp{{text-align:right;color:var(--muted);font-size:.9rem;line-height:1.5}} .stamp b{{color:var(--txt);font-size:1.05rem}}
-            .metas{{display:grid;grid-template-columns:1fr;gap:1.1rem;margin-bottom:1.8rem}}
-            .meta{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.6rem}}
-            .meta-head{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem}}
-            .meta-title{{font-size:1.2rem;font-weight:700}}
-            .meta-nums{{color:var(--muted);font-size:1rem}} .meta-nums b{{color:var(--txt);font-size:1.3rem}}
-            .meta-track{{background:var(--panel2);border-radius:12px;height:40px;overflow:hidden}}
+            .metas{{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}}
+            .meta{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem 1.3rem}}
+            .meta-head{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem;gap:.8rem}}
+            .meta-title{{font-size:1.05rem;font-weight:700;white-space:nowrap}}
+            .meta-nums{{color:var(--muted);font-size:.9rem;white-space:nowrap}} .meta-nums b{{color:var(--txt);font-size:1.15rem}}
+            .meta-track{{background:var(--panel2);border-radius:12px;height:32px;overflow:hidden}}
             .meta-fill{{height:100%;border-radius:12px;background:linear-gradient(90deg,var(--green),var(--accent2));display:flex;align-items:center;justify-content:flex-end;padding-right:1rem;color:#012;font-weight:800;font-size:1.05rem;min-width:46px}}
             .meta-fill.serv{{background:linear-gradient(90deg,var(--amber),#f59e0b)}}
             .meta-fill.ok{{background:linear-gradient(90deg,#16a34a,#34d399)}}
@@ -301,29 +300,29 @@ jobs:
             .badge.ok{{background:rgba(52,211,153,.16);color:#34d399}}
             .badge.warn{{background:rgba(251,191,36,.16);color:#fbbf24}}
             .badge.bad{{background:rgba(248,113,113,.16);color:#f87171}}
-            .kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.8rem}}
-            .kpi{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem 1.3rem;position:relative;overflow:hidden}}
+            .kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1rem}}
+            .kpi{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.85rem 1.2rem;position:relative;overflow:hidden}}
             .kpi::after{{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}}
             .kpi.k2::after{{background:var(--accent2)}} .kpi.k3::after{{background:var(--green)}} .kpi.k4::after{{background:var(--amber)}} .kpi.k5::after{{background:#a78bfa}}
             .kpi .lab{{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}}
-            .kpi .val{{font-size:1.7rem;font-weight:700;margin-top:.4rem}} .kpi .val small{{font-size:.9rem;color:var(--muted);font-weight:500}}
-            .card{{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.6rem 1.8rem}}
-            .card h2{{font-size:1.2rem;margin-bottom:1.4rem;font-weight:600}}
-            .bar-row{{display:grid;grid-template-columns:180px 1fr 160px 90px;align-items:center;gap:1rem;margin-bottom:1.15rem}}
+            .kpi .val{{font-size:1.6rem;font-weight:700;margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .kpi .val small{{font-size:.9rem;color:var(--muted);font-weight:500}}
+            .card{{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:.9rem 1.4rem}}
+            .card h2{{font-size:1.1rem;margin-bottom:.7rem;font-weight:600}}
+            .bar-row{{display:grid;grid-template-columns:180px 1fr 160px 90px;align-items:center;gap:1rem;margin-bottom:.8rem}}
             .bar-row .name{{font-weight:600;font-size:1rem}}
-            .track{{background:var(--panel2);border-radius:10px;height:34px;position:relative;overflow:hidden}}
+            .track{{background:var(--panel2);border-radius:10px;height:28px;position:relative;overflow:hidden}}
             .fill{{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));min-width:6px}}
             .valcol{{text-align:right;font-weight:700;font-size:1.02rem;color:var(--txt);white-space:nowrap}}
             .cnt{{text-align:right}} .cnt b{{font-size:1.5rem}} .cnt small{{color:var(--muted);display:block;font-size:.78rem}}
-            .alerts{{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.8rem}}
-            .alert{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.15rem 1.4rem;display:flex;align-items:center;gap:1rem}}
-            .alert .anum{{font-size:2.1rem;font-weight:700;line-height:1;color:var(--txt)}}
+            .alerts{{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}}
+            .alert{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.3rem;display:flex;align-items:center;gap:1rem}}
+            .alert .anum{{font-size:1.9rem;font-weight:700;line-height:1;color:var(--txt)}}
             .alert .alab{{color:var(--muted);font-size:.92rem;line-height:1.25}}
             .alert.warn{{border-color:#7a4a12}} .alert.warn .anum{{color:var(--amber)}}
             .alert.bad{{border-color:#7a2a2a}} .alert.bad .anum{{color:#f87171}}
-            .grid2{{display:grid;grid-template-columns:1.3fr 1fr;gap:1.4rem;margin-top:1.8rem;align-items:start}}
+            .grid2{{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0;align-items:stretch}}
             .col{{display:flex;flex-direction:column;gap:1.4rem}}
-            .bar-row.vend{{grid-template-columns:200px 1fr 160px}}
+            .bar-row.vend{{grid-template-columns:270px 1fr 160px;margin-bottom:.5rem}} .bar-row.vend .track{{height:22px}}
             .split{{position:relative;display:flex;height:36px;border-radius:10px;overflow:hidden;background:var(--panel2);margin:.5rem 0 1.1rem}}
             .sp{{height:100%}} .sp.below{{background:linear-gradient(90deg,#16a34a,#34d399)}} .sp.above{{background:linear-gradient(90deg,#d97706,#fbbf24)}}
             .mark{{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;opacity:.9}}
@@ -331,10 +330,24 @@ jobs:
             .split-leg i{{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:.4rem;vertical-align:-1px}}
             .split-leg .dg{{background:#34d399}} .split-leg .do{{background:#fbbf24}}
             .split-leg .target{{margin-left:auto;text-transform:uppercase;letter-spacing:.5px;font-size:.85rem}}
-            .split-stat{{margin-top:1rem;font-size:1.08rem;font-weight:600}}
+            .split-stat{{margin-top:.7rem;font-size:1.08rem;font-weight:600}}
             .split-stat.ok{{color:#34d399}} .split-stat.warn{{color:#fbbf24}} .split-stat.bad{{color:#f87171}}
+            .funil{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.7rem 1.2rem .9rem;margin-bottom:.9rem}}
+            .funil-head{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}}
+            .funil-nome{{font-size:1.05rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--accent2)}}
+            .funil.serv .funil-nome{{color:var(--amber)}}
+            .funil-tot{{color:var(--muted);font-size:1rem}}
+            .stages{{display:grid;gap:.5rem}}
+            .stage{{background:var(--panel2);padding:.6rem 1.6rem .65rem 1.5rem;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);min-width:0}}
+            .stage:first-child{{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);padding-left:1rem}}
+            .st-name{{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+            .st-val{{font-size:1.45rem;font-weight:700;margin-top:.25rem;white-space:nowrap}}
+            .st-meta{{color:var(--muted);font-size:.88rem;margin-top:.1rem}} .st-meta b{{color:var(--txt);font-size:1.05rem}}
+            .st-bar{{background:#0d1729;border-radius:6px;height:8px;margin-top:.55rem;overflow:hidden}}
+            .st-bar div{{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}}
+            .funil.serv .st-bar div{{background:linear-gradient(90deg,#d97706,var(--amber))}}
             .funil-tit{{font-size:.95rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.6px;margin:1.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.4rem}}
-            footer{{margin-top:1.6rem;color:var(--muted);font-size:.82rem;text-align:center}}
+            footer{{margin-top:.6rem;color:var(--muted);font-size:.82rem;text-align:center}}
           </style>
           </head>
           <body>
@@ -355,7 +368,7 @@ jobs:
               </div>
               <div class="meta">
                 <div class="meta-head">
-                  <div class="meta-title">Meta Serviços {ano} · Andréa Monte (KAM de Serviços) <span class="badge {st_serv}">{rot_serv}</span></div>
+                  <div class="meta-title">Meta Serviços {ano} · Andréa Monte <span class="badge {st_serv}">{rot_serv}</span></div>
                   <div class="meta-nums"><b>{brl(vendido_serv)}</b> de {brl(META_SERV)} &nbsp;-&nbsp; faltam {brl(falta_serv)}</div>
                 </div>
                 <div class="meta-track"><div class="meta-fill {st_serv}" style="width:{min(prog_serv,100):.1f}%">{prog_serv:.0f}%</div></div>
@@ -374,12 +387,8 @@ jobs:
               <div class="alert bad"><div class="anum">{sem_atividade}</div><div class="alab">Sem próxima atividade<br>(nenhum follow-up agendado)</div></div>
               <div class="alert bad"><div class="anum">{opp_sv_paradas}</div><div class="alab">Oportunidades sem valor<br>paradas +7 dias (de {opp_sv_total})</div></div>
             </section>
+          {funis_html}
             <section class="grid2">
-              <div class="card">
-                <h2>Valor por etapa · Pipedrive</h2>
-          {rows_html}
-              </div>
-              <div class="col">
                 <div class="card">
                   <h2>Por vendedor · valor em aberto</h2>
           {own_html}
@@ -394,7 +403,6 @@ jobs:
                   </div>
                   <div class="split-stat {h80_cls}">{h80_tit} — {h80_sub}</div>
                 </div>
-              </div>
             </section>
             <footer>Dados do Pipedrive - painel gerado automaticamente pelo GitHub Actions.</footer>
           </body>
