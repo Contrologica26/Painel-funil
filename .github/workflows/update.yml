@@ -296,7 +296,25 @@ jobs:
                   users_map[u["id"]] = u.get("name") or ""
           except Exception as e:
               print("Aviso: nao li usuarios:", e)
-          TIPOS_REUNIAO = ("meeting", "reuniao", "visita", "visit")
+          # Tipos pelo NOME exibido no Pipedrive (as chaves foram renomeadas nesta conta: "ligar" = Reuniao, "meeting" = Visita Tecnica)
+          tipo_nome = {}
+          try:
+              for t in (api("activityTypes").get("data") or []):
+                  tipo_nome[t.get("key_string")] = _norm(t.get("name") or "")
+          except Exception as e:
+              print("Aviso: nao li tipos de atividade:", e)
+          NOMES_REUNIAO = ("reuniao", "visita tecnica")
+          # Campo "Data da proposta" (data real da proposta; preenchido nos negocios migrados do Omie)
+          campo_dp = None
+          try:
+              for c in (api("dealFields", limit=500).get("data") or []):
+                  if _norm(c.get("name") or "").strip() == "data da proposta":
+                      campo_dp = c.get("key")
+          except Exception as e:
+              print("Aviso: nao li campos:", e)
+          def _data_prop(d):
+              v = d.get(campo_dp) if campo_dp else None
+              return _pdate(v) if v else _pdate(d.get("add_time"))
           reun = defaultdict(int)
           tipos_vistos = defaultdict(int)
           try:
@@ -304,9 +322,9 @@ jobs:
               for _ in range(100):
                   r = api("activities", user_id=0, done=1, start_date=str(ini_mes), end_date=str(hoje), start=st, limit=500)
                   for at in (r.get("data") or []):
-                      tp = _norm(at.get("type") or "")
+                      tp = tipo_nome.get(at.get("type"), _norm(at.get("type") or ""))
                       tipos_vistos[tp] += 1
-                      if any(x in tp for x in TIPOS_REUNIAO):
+                      if tp in NOMES_REUNIAO:
                           nm = users_map.get(at.get("user_id")) or at.get("owner_name") or ""
                           reun[_norm(nm)] += 1
                   pg = (r.get("additional_data") or {}).get("pagination") or {}
@@ -319,7 +337,7 @@ jobs:
           print("Tipos de atividade concluidos no mes:", dict(tipos_vistos))
           for chave, rotulo, m_reun, m_prop, m_vol, m_vend in PLACAR:
               meus = [d for d in todos if chave in _norm(owner_name(d)) and not (_migrado(d) and str(d.get("won_time") or "")[:13] in ("", str(d.get("add_time") or "")[:13]))]
-              novos = [d for d in meus if (_pdate(d.get("add_time")) or datetime.date(1900,1,1)) >= ini_mes and not _migrado(d)]
+              novos = [d for d in meus if (_data_prop(d) or datetime.date(1900,1,1)) >= ini_mes and not (_migrado(d) and not (campo_dp and d.get(campo_dp)))]
               n_reun = sum(v for k, v in reun.items() if chave in k)
               n_prop = len(novos)
               vol = sum(float(d.get("value") or 0) for d in novos)
