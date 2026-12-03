@@ -1,0 +1,39 @@
+name: Diagnostico unico - atividades de out-dez
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Conta atividades (so contagens)
+        env:
+          PIPEDRIVE_TOKEN: ${{ secrets.PIPEDRIVE_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.parse
+          from collections import Counter
+          T = os.environ["PIPEDRIVE_TOKEN"]
+          def get(path, **p):
+              p["api_token"] = T
+              with urllib.request.urlopen(f"https://contrologica.pipedrive.com/api/v1/{path}?{urllib.parse.urlencode(p)}", timeout=60) as r:
+                  return json.load(r)
+          users = {u["id"]: u["name"].split()[0] for u in get("users")["data"]}
+          tipos = {t["key_string"]: t["name"] for t in get("activityTypes")["data"]}
+          print("Tipos de atividade:", tipos)
+          c = Counter(); add = Counter()
+          for done in (0, 1):
+              s = 0
+              while True:
+                  r = get("activities", user_id=0, done=done, start_date="2026-10-01", end_date="2026-12-31", start=s, limit=500)
+                  for a in r.get("data") or []:
+                      c[(a["due_date"][:7], a["type"], users.get(a["user_id"]), done)] += 1
+                      add[(str(a.get("add_time"))[:10], a["type"])] += 1
+                  p = (r.get("additional_data") or {}).get("pagination") or {}
+                  if p.get("more_items_in_collection"): s = p["next_start"]
+                  else: break
+          for k, v in sorted(c.items(), key=str): print("ATIV", k, v)
+          for k, v in sorted(add.items(), key=str): print("CRIADA", k, v)
+          PY
