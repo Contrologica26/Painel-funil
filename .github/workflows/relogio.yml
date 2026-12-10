@@ -1,0 +1,37 @@
+# Relogio do painel: o agendamento do GitHub ("schedule") descarta a maioria dos
+# disparos de 30 em 30 min. Este fluxo fica rodando ~5h40, dispara o
+# "Atualiza painel do funil" a cada 30 min e, no fim, reinicia a si mesmo.
+# O schedule abaixo serve apenas para religar o relogio se a corrente parar.
+# Nao usa token pessoal: usa o GITHUB_TOKEN do proprio repositorio.
+name: Relogio do painel (30 min)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: relogio-painel
+  cancel-in-progress: true
+
+jobs:
+  relogio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Dispara a atualizacao a cada 30 min (11 ciclos)
+        run: |
+          for i in $(seq 1 11); do
+            echo "Ciclo $i - $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
+            gh workflow run update.yml --ref main || echo "Falha ao disparar; tenta no proximo ciclo"
+            if [ "$i" -lt 11 ]; then sleep 1800; fi
+          done
+      - name: Reinicia o relogio
+        run: gh workflow run relogio.yml --ref main
