@@ -509,8 +509,8 @@ jobs:
             </section>
             <section class="kpis">
               <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} (meta ÷ {TAXA_FECH*100:.0f}%) · <b>{funil_pct:.0f}%</b></div></div>
-              <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} (ticket ganho R$ {TICKET_GANHO/1e3:.0f} mil) · <b>{qtd_pct:.0f}%</b></div></div>
-              <div class="kpi k3"><div class="lab">Ticket médio do funil</div><div class="val">{brl(avg_ticket)}</div><div class="kpi-sub">ticket ganho {ano}: <b>{brl(TICKET_GANHO)}</b> · funil {((avg_ticket / TICKET_GANHO - 1) * 100) if TICKET_GANHO else 0:+.0f}%</div></div>
+              <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} · <b>{qtd_pct:.0f}%</b></div></div>
+              <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">{brl(TICKET_GANHO)}</div></div>
               <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">{big_val} <small>{big_name}</small></div></div>
               <div class="kpi k5"><div class="lab">Taxa de conversão</div><div class="val">{conv:.0f}% <small>{ganhos} ganhos / {perdidos} perdidos</small></div></div>
             </section>
