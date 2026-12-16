@@ -31,6 +31,10 @@
   .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:.8rem}
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.6rem 1.2rem;position:relative;overflow:hidden}
   .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
+  .kpi.funil-ok .val{color:#34d399} .kpi.funil-ok::after{background:#34d399}
+  .kpi.funil-warn .val{color:#fbbf24} .kpi.funil-warn::after{background:#fbbf24}
+  .kpi.funil-bad .val{color:#f87171} .kpi.funil-bad::after{background:#f87171}
+  .kpi-sub{color:var(--muted);font-size:.75rem;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .kpi-sub b{color:var(--txt)}
   .kpi.k2::after{background:var(--accent2)} .kpi.k3::after{background:var(--green)} .kpi.k4::after{background:var(--amber)} .kpi.k5::after{background:#a78bfa}
   .kpi .lab{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
   .kpi .val{font-size:1.6rem;font-weight:700;margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .kpi .val small{font-size:.9rem;color:var(--muted);font-weight:500}
@@ -101,7 +105,7 @@
       <h1>Funil Comercial <span>Contrológica</span></h1>
       <div class="sub">Negócios em aberto · dados do Pipedrive (funil Negócios + funil Serviços) · atualização automática</div>
     </div>
-    <div class="stamp">Atualizado em<br><b>16/12/2026 09:07</b></div>
+    <div class="stamp">Atualizado em<br><b>16/12/2026 09:13</b></div>
   </header>
   <section class="metas">
     <div class="meta">
@@ -120,7 +124,7 @@
     </div>
   </section>
   <section class="kpis">
-    <div class="kpi k1"><div class="lab">Valor total em aberto</div><div class="val">R$ 68.164.583</div></div>
+    <div class="kpi k1 funil-ok"><div class="lab">Valor total em aberto</div><div class="val">R$ 68.164.583</div><div class="kpi-sub">necessário R$ 50,0 mi (meta ÷ 7%) · <b>136%</b></div></div>
     <div class="kpi k2"><div class="lab">Negócios abertos</div><div class="val">347</div></div>
     <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">R$ 196.440</div></div>
     <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">R$ 2.843.520 <small>CLES202410126-1 - Sistema de Geren</small></div></div>
