@@ -25,6 +25,7 @@ jobs:
           FUNIL_SERVICOS_IDS: ''
           META_NEGOCIOS: '3000000'
           META_SERVICOS: '500000'
+          TAXA_FECHAMENTO: '0.07'
         run: |
           python - <<'PY'
           import os, json, re, urllib.request, urllib.parse, datetime
@@ -184,6 +185,9 @@ jobs:
           # Ganhos no pipeline: contagem (p/ conversao) + soma do ano por categoria (p/ metas)
           META_NEG = float(os.environ.get("META_NEGOCIOS", "3000000"))
           META_SERV = float(os.environ.get("META_SERVICOS", "500000"))
+          # Saude do funil: funil necessario = meta anual cheia (Negocios + Servicos) / taxa de fechamento
+          TAXA_FECH = float(os.environ.get("TAXA_FECHAMENTO", "0.07"))
+          FUNIL_NECESSARIO = (META_NEG + META_SERV) / TAXA_FECH if TAXA_FECH else 0
           ano = hoje.year
           ganhos = 0
           vendido_neg = 0.0
@@ -206,6 +210,9 @@ jobs:
           lost_all = [d for d in iter_deals("lost") if d.get("pipeline_id") in PIPELINE_IDS]
           perdidos = len(lost_all)
           conv = (ganhos / (ganhos + perdidos) * 100) if (ganhos + perdidos) else 0
+          funil_pct = (total_value / FUNIL_NECESSARIO * 100) if FUNIL_NECESSARIO else 0
+          funil_cls = "ok" if funil_pct >= 100 else ("warn" if funil_pct >= 80 else "bad")
+          funil_nec_txt = f"R$ {FUNIL_NECESSARIO/1e6:.1f} mi".replace(".", ",")
           prog_neg = (vendido_neg / META_NEG * 100) if META_NEG else 0
           prog_serv = (vendido_serv / META_SERV * 100) if META_SERV else 0
           falta_neg = max(META_NEG - vendido_neg, 0)
@@ -400,6 +407,10 @@ jobs:
             .kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:.8rem}}
             .kpi{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.6rem 1.2rem;position:relative;overflow:hidden}}
             .kpi::after{{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}}
+            .kpi.funil-ok .val{{color:#34d399}} .kpi.funil-ok::after{{background:#34d399}}
+            .kpi.funil-warn .val{{color:#fbbf24}} .kpi.funil-warn::after{{background:#fbbf24}}
+            .kpi.funil-bad .val{{color:#f87171}} .kpi.funil-bad::after{{background:#f87171}}
+            .kpi-sub{{color:var(--muted);font-size:.75rem;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .kpi-sub b{{color:var(--txt)}}
             .kpi.k2::after{{background:var(--accent2)}} .kpi.k3::after{{background:var(--green)}} .kpi.k4::after{{background:var(--amber)}} .kpi.k5::after{{background:#a78bfa}}
             .kpi .lab{{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}}
             .kpi .val{{font-size:1.6rem;font-weight:700;margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .kpi .val small{{font-size:.9rem;color:var(--muted);font-weight:500}}
@@ -489,7 +500,7 @@ jobs:
               </div>
             </section>
             <section class="kpis">
-              <div class="kpi k1"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div></div>
+              <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} (meta ÷ {TAXA_FECH*100:.0f}%) · <b>{funil_pct:.0f}%</b></div></div>
               <div class="kpi k2"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div></div>
               <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">{brl(avg_ticket)}</div></div>
               <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">{big_val} <small>{big_name}</small></div></div>
