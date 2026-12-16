@@ -415,9 +415,9 @@ jobs:
             .kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:.8rem}}
             .kpi{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.6rem 1.2rem;position:relative;overflow:hidden}}
             .kpi::after{{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}}
-            .kpi.funil-ok .val{{color:#34d399}} .kpi.funil-ok::after{{background:#34d399}}
-            .kpi.funil-warn .val{{color:#fbbf24}} .kpi.funil-warn::after{{background:#fbbf24}}
-            .kpi.funil-bad .val{{color:#f87171}} .kpi.funil-bad::after{{background:#f87171}}
+            .kpi.funil-ok .val{{color:#34d399}} .kpi.funil-ok::after,.kpi.k1.funil-ok::after,.kpi.k2.funil-ok::after{{background:#34d399}}
+            .kpi.funil-warn .val{{color:#fbbf24}} .kpi.funil-warn::after,.kpi.k1.funil-warn::after,.kpi.k2.funil-warn::after{{background:#fbbf24}}
+            .kpi.funil-bad .val{{color:#f87171}} .kpi.funil-bad::after,.kpi.k1.funil-bad::after,.kpi.k2.funil-bad::after{{background:#f87171}}
             .kpi-sub{{color:var(--muted);font-size:.75rem;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .kpi-sub b{{color:var(--txt)}}
             .kpi.k2::after{{background:var(--accent2)}} .kpi.k3::after{{background:var(--green)}} .kpi.k4::after{{background:var(--amber)}} .kpi.k5::after{{background:#a78bfa}}
             .kpi .lab{{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}}
@@ -509,7 +509,7 @@ jobs:
             </section>
             <section class="kpis">
               <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} (meta ÷ {TAXA_FECH*100:.0f}%) · <b>{funil_pct:.0f}%</b></div></div>
-              <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} (funil ÷ ticket ganho {brl(TICKET_GANHO)}) · <b>{qtd_pct:.0f}%</b></div></div>
+              <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} (ticket ganho R$ {TICKET_GANHO/1e3:.0f} mil) · <b>{qtd_pct:.0f}%</b></div></div>
               <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">{brl(avg_ticket)}</div></div>
               <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">{big_val} <small>{big_name}</small></div></div>
               <div class="kpi k5"><div class="lab">Taxa de conversão</div><div class="val">{conv:.0f}% <small>{ganhos} ganhos / {perdidos} perdidos</small></div></div>
