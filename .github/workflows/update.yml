@@ -228,6 +228,12 @@ jobs:
           QTD_NECESSARIA = (FUNIL_NECESSARIO / TICKET_GANHO) if TICKET_GANHO else 0
           qtd_pct = (total_count / QTD_NECESSARIA * 100) if QTD_NECESSARIA else 0
           qtd_cls = "ok" if qtd_pct >= 100 else ("warn" if qtd_pct >= 80 else "bad")
+          # Regra (01/01/2027): o VALOR so fica verde se a QUANTIDADE tambem estiver verde.
+          # A cor do valor nunca e melhor que a da quantidade (evita "ficar verde" com poucas propostas gigantes, ex. Lyncis LIBS ~R$ 7,5 mi).
+          _ordem = {"bad": 0, "warn": 1, "ok": 2}
+          funil_limitado = _ordem[qtd_cls] < _ordem[funil_cls]
+          if funil_limitado:
+              funil_cls = qtd_cls
           print(f"Ticket ganho 12 meses: {TICKET_GANHO:.0f} | ganhos com valor: {len(_gan_ano)} | qtd necessaria: {QTD_NECESSARIA:.0f}")
           prog_neg = (vendido_neg / META_NEG * 100) if META_NEG else 0
           prog_serv = (vendido_serv / META_SERV * 100) if META_SERV else 0
@@ -518,7 +524,7 @@ jobs:
               </div>
             </section>
             <section class="kpis">
-              <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} (meta ÷ {TAXA_FECH*100:.0f}%) · <b>{funil_pct:.0f}%</b></div></div>
+              <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} (meta ÷ {TAXA_FECH*100:.0f}%) · <b>{funil_pct:.0f}%</b>{" · cor limitada pela quantidade" if funil_limitado else ""}</div></div>
               <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} · <b>{qtd_pct:.0f}%</b></div></div>
               <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">{brl(TICKET_GANHO)}</div></div>
               <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">{big_val} <small>{big_name}</small></div></div>
