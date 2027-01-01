@@ -23,8 +23,8 @@ jobs:
           PIPELINE_ID: '27'
           PIPELINE_IDS: '27,42'
           FUNIL_SERVICOS_IDS: ''
-          META_NEGOCIOS: '3000000'
-          META_SERVICOS: '500000'
+          META_NEGOCIOS: '7000000'
+          META_SERVICOS: '1500000'
           TAXA_FECHAMENTO: '0.07'
         run: |
           python - <<'PY'
@@ -189,6 +189,9 @@ jobs:
           TAXA_FECH = float(os.environ.get("TAXA_FECHAMENTO", "0.07"))
           FUNIL_NECESSARIO = (META_NEG + META_SERV) / TAXA_FECH if TAXA_FECH else 0
           ano = hoje.year
+          # Meta de produto por KAM (2027): Matheus R$ 4 mi, Fabio R$ 3 mi (soma = META_NEGOCIOS)
+          META_KAM = {"matheus": ("Matheus", 4000000.0), "fabio": ("Fábio", 3000000.0)}
+          vend_kam = {k: 0.0 for k in META_KAM}
           ganhos = 0
           vendido_neg = 0.0
           vendido_serv = 0.0
@@ -205,6 +208,10 @@ jobs:
                       vendido_serv += v
                   else:
                       vendido_neg += v
+                      _dn = (owner_name(d) or "").lower()
+                      for _k in META_KAM:
+                          if _k in _dn.replace("á", "a"):
+                              vend_kam[_k] += v
                   linhas_ganhos.append((cat, d.get("title") or "", v, str(wd), d.get("pipeline_id")))
           won_all = [d for d in iter_deals("won") if d.get("pipeline_id") in PIPELINE_IDS]
           lost_all = [d for d in iter_deals("lost") if d.get("pipeline_id") in PIPELINE_IDS]
@@ -215,12 +222,13 @@ jobs:
           funil_nec_txt = f"R$ {FUNIL_NECESSARIO/1e6:.1f} mi".replace(".", ",")
           # Quantidade necessaria: funil necessario / ticket medio dos negocios GANHOS no ano (tamanho real do que fecha).
           # Assim 1 proposta gigante nao "enche" o funil: o numero de negocios tambem precisa ser saudavel.
-          _gan_ano = [x for x in linhas_ganhos if x[2] > 0]
+          _lim12 = hoje - datetime.timedelta(days=365)
+          _gan_ano = [(None, None, float(d.get("value") or 0)) for d in won_all if float(d.get("value") or 0) > 0 and (_pdate(d.get("won_time") or d.get("close_time")) or datetime.date(1900,1,1)) >= _lim12]
           TICKET_GANHO = (sum(x[2] for x in _gan_ano) / len(_gan_ano)) if _gan_ano else 0
           QTD_NECESSARIA = (FUNIL_NECESSARIO / TICKET_GANHO) if TICKET_GANHO else 0
           qtd_pct = (total_count / QTD_NECESSARIA * 100) if QTD_NECESSARIA else 0
           qtd_cls = "ok" if qtd_pct >= 100 else ("warn" if qtd_pct >= 80 else "bad")
-          print(f"Ticket ganho {ano}: {TICKET_GANHO:.0f} | ganhos com valor: {len(_gan_ano)} | qtd necessaria: {QTD_NECESSARIA:.0f}")
+          print(f"Ticket ganho 12 meses: {TICKET_GANHO:.0f} | ganhos com valor: {len(_gan_ano)} | qtd necessaria: {QTD_NECESSARIA:.0f}")
           prog_neg = (vendido_neg / META_NEG * 100) if META_NEG else 0
           prog_serv = (vendido_serv / META_SERV * 100) if META_SERV else 0
           falta_neg = max(META_NEG - vendido_neg, 0)
@@ -284,9 +292,9 @@ jobs:
           # ===== Placar do MES por KAM (propostas, volume proposto, vendas) =====
           # (nome no Pipedrive contem, rotulo, meta propostas/mes, meta volume/mes, meta vendas/mes)
           PLACAR = [
-              ("matheus", "Matheus Nascimento", 40, 40, 3200000, 167000),
-              ("fabio", "Fábio Silva", 40, 40, 3200000, 167000),
-              ("andrea", "Andréa Monte", 40, 20, 1200000, 41667),
+              ("matheus", "Matheus Nascimento", 40, 40, 3200000, 333333),
+              ("fabio", "Fábio Silva", 40, 40, 3200000, 250000),
+              ("andrea", "Andréa Monte", 40, 20, 1200000, 125000),
           ]
           import unicodedata
           def _norm(t):
@@ -418,6 +426,7 @@ jobs:
             .kpi.funil-ok .val{{color:#34d399}} .kpi.funil-ok::after,.kpi.k1.funil-ok::after,.kpi.k2.funil-ok::after{{background:#34d399}}
             .kpi.funil-warn .val{{color:#fbbf24}} .kpi.funil-warn::after,.kpi.k1.funil-warn::after,.kpi.k2.funil-warn::after{{background:#fbbf24}}
             .kpi.funil-bad .val{{color:#f87171}} .kpi.funil-bad::after,.kpi.k1.funil-bad::after,.kpi.k2.funil-bad::after{{background:#f87171}}
+            .meta-kam{{color:var(--muted);font-size:.8rem;margin-top:.35rem}} .meta-kam b{{color:var(--txt)}}
             .kpi-sub{{color:var(--muted);font-size:.75rem;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} .kpi-sub b{{color:var(--txt)}}
             .kpi.k2::after{{background:var(--accent2)}} .kpi.k3::after{{background:var(--green)}} .kpi.k4::after{{background:var(--amber)}} .kpi.k5::after{{background:#a78bfa}}
             .kpi .lab{{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}}
@@ -498,6 +507,7 @@ jobs:
                   <div class="meta-nums"><b>{brl(vendido_neg)}</b> de {brl(META_NEG)} &nbsp;-&nbsp; faltam {brl(falta_neg)}</div>
                 </div>
                 <div class="meta-track"><div class="meta-fill {st_neg}" style="width:{min(prog_neg,100):.1f}%">{prog_neg:.0f}%</div></div>
+                <div class="meta-kam">{" · ".join(f"{nm} <b>{brl(vend_kam[k])}</b> de {brl(mt)} ({(vend_kam[k]/mt*100) if mt else 0:.0f}%)" for k,(nm,mt) in META_KAM.items())}</div>
               </div>
               <div class="meta">
                 <div class="meta-head">
