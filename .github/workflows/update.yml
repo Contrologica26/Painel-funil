@@ -228,6 +228,15 @@ jobs:
           QTD_NECESSARIA = (FUNIL_NECESSARIO / TICKET_GANHO) if TICKET_GANHO else 0
           qtd_pct = (total_count / QTD_NECESSARIA * 100) if QTD_NECESSARIA else 0
           qtd_cls = "ok" if qtd_pct >= 100 else ("warn" if qtd_pct >= 80 else "bad")
+          # Teto por negocio (01/01/2027): para a COR do valor, cada negocio conta no maximo 5x o ticket ganho
+          # (ex.: Lyncis LIBS ~R$ 7,5 mi entra como ~R$ 640 mil). O valor total exibido continua o real.
+          TETO_MULT = 5
+          TETO_NEG = TETO_MULT * TICKET_GANHO if TICKET_GANHO else 0
+          valor_ajustado = sum(min(float(d.get("value") or 0), TETO_NEG) if TETO_NEG else float(d.get("value") or 0) for d in deals)
+          acima_teto = sum(1 for d in deals if TETO_NEG and float(d.get("value") or 0) > TETO_NEG)
+          funil_pct = (valor_ajustado / FUNIL_NECESSARIO * 100) if FUNIL_NECESSARIO else 0
+          funil_cls = "ok" if funil_pct >= 100 else ("warn" if funil_pct >= 80 else "bad")
+          print(f"Valor ajustado (teto {TETO_NEG:.0f}/negocio): {valor_ajustado:.0f} | negocios acima do teto: {acima_teto}")
           # Regra (01/01/2027): o VALOR so fica verde se a QUANTIDADE tambem estiver verde.
           # A cor do valor nunca e melhor que a da quantidade (evita "ficar verde" com poucas propostas gigantes, ex. Lyncis LIBS ~R$ 7,5 mi).
           _ordem = {"bad": 0, "warn": 1, "ok": 2}
@@ -524,7 +533,7 @@ jobs:
               </div>
             </section>
             <section class="kpis">
-              <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} (meta ÷ {TAXA_FECH*100:.0f}%) · <b>{funil_pct:.0f}%</b>{" · cor limitada pela quantidade" if funil_limitado else ""}</div></div>
+              <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} · ajustado <b>{funil_pct:.0f}%</b>{" · cor limitada pela quantidade" if funil_limitado else ""}</div></div>
               <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} · <b>{qtd_pct:.0f}%</b></div></div>
               <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">{brl(TICKET_GANHO)}</div></div>
               <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">{big_val} <small>{big_name}</small></div></div>
