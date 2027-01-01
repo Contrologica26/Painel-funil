@@ -526,7 +526,7 @@ jobs:
               </div>
               <div class="meta">
                 <div class="meta-head">
-                  <div class="meta-title">Meta Serviços {ano} · Andréa Monte <span class="badge {st_serv}">{rot_serv}</span></div>
+                  <div class="meta-title">Meta Serviços {ano} <span class="badge {st_serv}">{rot_serv}</span></div>
                   <div class="meta-nums"><b>{brl(vendido_serv)}</b> de {brl(META_SERV)} &nbsp;-&nbsp; faltam {brl(falta_serv)}</div>
                 </div>
                 <div class="meta-track"><div class="meta-fill {st_serv}" style="width:{min(prog_serv,100):.1f}%">{prog_serv:.0f}%</div></div>
