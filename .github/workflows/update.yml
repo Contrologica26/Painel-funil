@@ -260,8 +260,9 @@ jobs:
           _sv_gan = sum(float(d.get("value") or 0) for d in won_all if (_pdate(d.get("won_time") or d.get("close_time")) or datetime.date(1900,1,1)) >= _lim12)
           conv_valor = (_sv_gan / _sv_tot * 100) if _sv_tot else 0
           print(f"Conversao valor 12 meses: {conv_valor:.1f}% (ganho {_sv_gan:.0f} / proposto {_sv_tot:.0f})")
-          # Cores (02/01/2027): verde >= 6,5% (taxa que as metas de 2027 pressupoem); amarelo 5% a 6,5%; vermelho < 5%
-          conv_cls = "ok" if conv_valor >= 6.5 else ("warn" if conv_valor >= 5.0 else "bad")
+          # Cores (02/01/2027, decisao do Rodrigo): faixa de TAXA SAUDAVEL, nao do plano — time de especialistas deve superar o plano.
+          # verde >= 10% (nivel de 2024); amarelo 6,5% a 10%; vermelho < 6,5% (abaixo do que as metas de 2027 pressupoem)
+          conv_cls = "ok" if conv_valor >= 10.0 else ("warn" if conv_valor >= 6.5 else "bad")
           # Regra (01/01/2027): o VALOR so fica verde se a QUANTIDADE tambem estiver verde.
           # A cor do valor nunca e melhor que a da quantidade (evita "ficar verde" com poucas propostas gigantes, ex. Lyncis LIBS ~R$ 7,5 mi).
           _ordem = {"bad": 0, "warn": 1, "ok": 2}
