@@ -25,7 +25,7 @@ jobs:
           FUNIL_SERVICOS_IDS: ''
           META_NEGOCIOS: '7000000'
           META_SERVICOS: '1500000'
-          TAXA_FECHAMENTO: '0.07'
+          TAXA_FECHAMENTO: '0.065'
         run: |
           python - <<'PY'
           import os, json, re, urllib.request, urllib.parse, datetime
@@ -324,9 +324,9 @@ jobs:
           # ===== Placar do MES por KAM (propostas, volume proposto, vendas) =====
           # (nome, rotulo, meta reunioes/mes, meta propostas/mes, meta volume/mes, meta vendas/mes) — metas 2027 (doc METAS_Propostas_por_KAM_2027)
           PLACAR = [
-              ("matheus", "Matheus Nascimento", 40, 20, 4760000, 333333),
-              ("fabio", "Fábio Silva", 40, 22, 3570000, 250000),
-              ("andrea", "Andréa Monte", 40, 7, 1790000, 125000),
+              ("matheus", "Matheus Nascimento", 40, 21, 5130000, 333333),
+              ("fabio", "Fábio Silva", 40, 24, 3850000, 250000),
+              ("andrea", "Andréa Monte", 40, 7, 1920000, 125000),
           ]
           import unicodedata
           def _norm(t):
