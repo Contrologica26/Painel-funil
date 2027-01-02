@@ -240,6 +240,16 @@ jobs:
           # Conversao em QUANTIDADE (02/01/2027): a cada quantas propostas ganhamos uma.
           # Ultimos 12 meses: propostas emitidas (data da proposta, valor > 0, funis do painel) / negocios ganhos no periodo.
           _todos12 = deals + won_all + lost_all
+          _k_dp = None
+          try:
+              for _c in (api("dealFields", limit=500).get("data") or []):
+                  if (_c.get("name") or "").strip().lower() == "data da proposta":
+                      _k_dp = _c.get("key")
+          except Exception as e:
+              print("Aviso: nao li campos:", e)
+          def _data_prop(d):
+              v = d.get(_k_dp) if _k_dp else None
+              return _pdate(v) if v else _pdate(d.get("add_time"))
           prop12 = sum(1 for d in _todos12 if float(d.get("value") or 0) > 0 and (_data_prop(d) or datetime.date(1900,1,1)) >= _lim12)
           gan12 = sum(1 for d in won_all if (_pdate(d.get("won_time") or d.get("close_time")) or datetime.date(1900,1,1)) >= _lim12)
           a_cada = (prop12 / gan12) if gan12 else 0
