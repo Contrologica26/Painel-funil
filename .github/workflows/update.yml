@@ -305,11 +305,11 @@ jobs:
             </div>
           '''
           # ===== Placar do MES por KAM (propostas, volume proposto, vendas) =====
-          # (nome no Pipedrive contem, rotulo, meta propostas/mes, meta volume/mes, meta vendas/mes)
+          # (nome, rotulo, meta reunioes/mes, meta propostas/mes, meta volume/mes, meta vendas/mes) — metas 2027 (doc METAS_Propostas_por_KAM_2027)
           PLACAR = [
-              ("matheus", "Matheus Nascimento", 40, 40, 3200000, 333333),
-              ("fabio", "Fábio Silva", 40, 40, 3200000, 250000),
-              ("andrea", "Andréa Monte", 40, 20, 1200000, 125000),
+              ("matheus", "Matheus Nascimento", 40, 20, 4760000, 333333),
+              ("fabio", "Fábio Silva", 40, 22, 3570000, 250000),
+              ("andrea", "Andréa Monte", 40, 7, 1790000, 125000),
           ]
           import unicodedata
           def _norm(t):
