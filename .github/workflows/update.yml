@@ -237,6 +237,13 @@ jobs:
           funil_pct = (valor_ajustado / FUNIL_NECESSARIO * 100) if FUNIL_NECESSARIO else 0
           funil_cls = "ok" if funil_pct >= 100 else ("warn" if funil_pct >= 80 else "bad")
           print(f"Valor ajustado (teto {TETO_NEG:.0f}/negocio): {valor_ajustado:.0f} | negocios acima do teto: {acima_teto}")
+          # Conversao em QUANTIDADE (02/01/2027): a cada quantas propostas ganhamos uma.
+          # Ultimos 12 meses: propostas emitidas (data da proposta, valor > 0, funis do painel) / negocios ganhos no periodo.
+          _todos12 = deals + won_all + lost_all
+          prop12 = sum(1 for d in _todos12 if float(d.get("value") or 0) > 0 and (_data_prop(d) or datetime.date(1900,1,1)) >= _lim12)
+          gan12 = sum(1 for d in won_all if (_pdate(d.get("won_time") or d.get("close_time")) or datetime.date(1900,1,1)) >= _lim12)
+          a_cada = (prop12 / gan12) if gan12 else 0
+          print(f"Conversao 12 meses: {prop12} propostas / {gan12} ganhas = 1 a cada {a_cada:.1f}")
           # Regra (01/01/2027): o VALOR so fica verde se a QUANTIDADE tambem estiver verde.
           # A cor do valor nunca e melhor que a da quantidade (evita "ficar verde" com poucas propostas gigantes, ex. Lyncis LIBS ~R$ 7,5 mi).
           _ordem = {"bad": 0, "warn": 1, "ok": 2}
@@ -537,7 +544,7 @@ jobs:
               <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} · <b>{qtd_pct:.0f}%</b></div></div>
               <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">{brl(TICKET_GANHO)}</div></div>
               <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">{big_val} <small>{big_name}</small></div></div>
-              <div class="kpi k5"><div class="lab">Taxa de conversão</div><div class="val">{conv:.0f}% <small>{ganhos} ganhos / {perdidos} perdidos</small></div></div>
+              <div class="kpi k5"><div class="lab">Conversão · 12 meses</div><div class="val">1 a cada {a_cada:.1f} <small>{gan12} ganhas / {prop12} propostas</small></div></div>
             </section>
             <section class="alerts">
               <div class="alert"><div class="anum">{sem_valor}</div><div class="alab">Negócios sem valor<br>(R$ 0)</div></div>
