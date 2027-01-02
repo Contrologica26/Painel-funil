@@ -254,6 +254,16 @@ jobs:
           gan12 = sum(1 for d in won_all if (_pdate(d.get("won_time") or d.get("close_time")) or datetime.date(1900,1,1)) >= _lim12)
           a_cada = (prop12 / gan12) if gan12 else 0
           print(f"Conversao 12 meses: {prop12} propostas / {gan12} ganhas = 1 a cada {a_cada:.1f}")
+          # Conversao em VALOR por safra madura (02/01/2027): propostas emitidas ha 6 a 24 meses (ja tiveram tempo de decidir);
+          # valor ganho dessas propostas / valor total proposto nelas. Em 02/01/2027 = safra jan/2025-jun/2026 = 5,8%.
+          _ini_s = hoje - datetime.timedelta(days=730)
+          _fim_s = hoje - datetime.timedelta(days=183)
+          _safra = [d for d in _todos12 if d.get("pipeline_id") in PIPELINE_IDS and float(d.get("value") or 0) > 0 and _ini_s <= (_data_prop(d) or datetime.date(1900,1,1)) <= _fim_s]
+          _sv_tot = sum(float(d.get("value") or 0) for d in _safra)
+          _sv_gan = sum(float(d.get("value") or 0) for d in _safra if d.get("status") == "won")
+          conv_valor = (_sv_gan / _sv_tot * 100) if _sv_tot else 0
+          safra_txt = f"propostas de {_ini_s.strftime('%m/%y')} a {_fim_s.strftime('%m/%y')}"
+          print(f"Conversao valor safra {safra_txt}: {conv_valor:.1f}% ({len(_safra)} propostas)")
           # Regra (01/01/2027): o VALOR so fica verde se a QUANTIDADE tambem estiver verde.
           # A cor do valor nunca e melhor que a da quantidade (evita "ficar verde" com poucas propostas gigantes, ex. Lyncis LIBS ~R$ 7,5 mi).
           _ordem = {"bad": 0, "warn": 1, "ok": 2}
@@ -553,7 +563,7 @@ jobs:
               <div class="kpi k1 funil-{funil_cls}"><div class="lab">Valor total em aberto</div><div class="val">{brl(total_value)}</div><div class="kpi-sub">necessário {funil_nec_txt} · ajustado <b>{funil_pct:.0f}%</b>{" · cor limitada pela quantidade" if funil_limitado else ""}</div></div>
               <div class="kpi k2 funil-{qtd_cls}"><div class="lab">Negócios abertos</div><div class="val">{total_count}</div><div class="kpi-sub">necessário {QTD_NECESSARIA:.0f} · <b>{qtd_pct:.0f}%</b></div></div>
               <div class="kpi k3"><div class="lab">Ticket médio</div><div class="val">{brl(TICKET_GANHO)}</div></div>
-              <div class="kpi k4"><div class="lab">Maior negócio</div><div class="val">{big_val} <small>{big_name}</small></div></div>
+              <div class="kpi k4"><div class="lab">Conversão em valor</div><div class="val">{conv_valor:.1f}% <small>{safra_txt}</small></div></div>
               <div class="kpi k5"><div class="lab">Conversão · 12 meses</div><div class="val">1 a cada {a_cada:.1f} <small>{gan12} ganhas / {prop12} propostas</small></div></div>
             </section>
             <section class="alerts">
