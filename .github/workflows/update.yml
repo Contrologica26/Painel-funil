@@ -254,15 +254,12 @@ jobs:
           gan12 = sum(1 for d in won_all if (_pdate(d.get("won_time") or d.get("close_time")) or datetime.date(1900,1,1)) >= _lim12)
           a_cada = (prop12 / gan12) if gan12 else 0
           print(f"Conversao 12 meses: {prop12} propostas / {gan12} ganhas = 1 a cada {a_cada:.1f}")
-          # Conversao em VALOR por safra madura (02/01/2027): propostas emitidas ha 6 a 24 meses (ja tiveram tempo de decidir);
-          # valor ganho dessas propostas / valor total proposto nelas. Em 02/01/2027 = safra jan/2025-jun/2026 = 5,8%.
-          _ini_s = hoje - datetime.timedelta(days=730)
-          _fim_s = hoje - datetime.timedelta(days=183)
-          _safra = [d for d in _todos12 if d.get("pipeline_id") in PIPELINE_IDS and float(d.get("value") or 0) > 0 and _ini_s <= (_data_prop(d) or datetime.date(1900,1,1)) <= _fim_s]
-          _sv_tot = sum(float(d.get("value") or 0) for d in _safra)
-          _sv_gan = sum(float(d.get("value") or 0) for d in _safra if d.get("status") == "won")
+          # Conversao em VALOR, ultimos 12 meses (02/01/2027, pedido do Rodrigo): valor GANHO nos ultimos 12 meses /
+          # valor PROPOSTO nos ultimos 12 meses (data da proposta, valor > 0, funis do painel). Mesmo criterio do "1 a cada X".
+          _sv_tot = sum(float(d.get("value") or 0) for d in _todos12 if d.get("pipeline_id") in PIPELINE_IDS and float(d.get("value") or 0) > 0 and (_data_prop(d) or datetime.date(1900,1,1)) >= _lim12)
+          _sv_gan = sum(float(d.get("value") or 0) for d in won_all if (_pdate(d.get("won_time") or d.get("close_time")) or datetime.date(1900,1,1)) >= _lim12)
           conv_valor = (_sv_gan / _sv_tot * 100) if _sv_tot else 0
-          safra_txt = f"propostas de {_ini_s.strftime('%m/%y')} a {_fim_s.strftime('%m/%y')}"
+          print(f"Conversao valor 12 meses: {conv_valor:.1f}% (ganho {_sv_gan:.0f} / proposto {_sv_tot:.0f})")
           # Cores (02/01/2027): verde >= 6,5% (taxa que as metas de 2027 pressupoem); amarelo 5% a 6,5%; vermelho < 5%
           conv_cls = "ok" if conv_valor >= 6.5 else ("warn" if conv_valor >= 5.0 else "bad")
           print(f"Conversao valor safra {safra_txt}: {conv_valor:.1f}% ({len(_safra)} propostas)")
