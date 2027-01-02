@@ -262,7 +262,6 @@ jobs:
           print(f"Conversao valor 12 meses: {conv_valor:.1f}% (ganho {_sv_gan:.0f} / proposto {_sv_tot:.0f})")
           # Cores (02/01/2027): verde >= 6,5% (taxa que as metas de 2027 pressupoem); amarelo 5% a 6,5%; vermelho < 5%
           conv_cls = "ok" if conv_valor >= 6.5 else ("warn" if conv_valor >= 5.0 else "bad")
-          print(f"Conversao valor safra {safra_txt}: {conv_valor:.1f}% ({len(_safra)} propostas)")
           # Regra (01/01/2027): o VALOR so fica verde se a QUANTIDADE tambem estiver verde.
           # A cor do valor nunca e melhor que a da quantidade (evita "ficar verde" com poucas propostas gigantes, ex. Lyncis LIBS ~R$ 7,5 mi).
           _ordem = {"bad": 0, "warn": 1, "ok": 2}
